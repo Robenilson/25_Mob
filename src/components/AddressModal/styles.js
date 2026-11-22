@@ -1,50 +1,39 @@
+// src/components/AddressModal/styles.js
 import { StyleSheet } from 'react-native';
+import { modalBase } from '../../styles/modalStyles';
 
 export const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
+  // Renomeie as chaves para casar com o componente (modalOverlay/modalCard)
+  modalOverlay: modalBase.backdrop,
   modalCard: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    padding: 24,
-    paddingBottom: 40,
+    ...modalBase.card,
+    padding: 20,
+    paddingBottom: 24,
   },
+
   modalHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    marginBottom: 16,
   },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1A1A1A',
-  },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
+
   modalInput: {
-    backgroundColor: '#F0F0F0',
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    fontSize: 16,
+    backgroundColor: '#F2F2F2',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
     color: '#1A1A1A',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   modalButton: {
-    backgroundColor: '#FFE600',
-    paddingVertical: 18,
-    borderRadius: 30,
+    backgroundColor: '#8155D6',
+    borderRadius: 14,
+    paddingVertical: 14,
     alignItems: 'center',
   },
-  modalButtonDisabled: {
-    backgroundColor: '#E5E5EA',
-  },
-  modalButtonText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1A1A1A',
-  },
+  modalButtonDisabled: { opacity: 0.5 },
+  modalButtonText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
 });

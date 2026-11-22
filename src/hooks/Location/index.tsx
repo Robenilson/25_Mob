@@ -1,14 +1,14 @@
-// src/hooks/useUserLocation.js
+// src/hooks/Location/index.tsx
 // ============================================================================
-// Hook orquestrador de localização.
+// Hook orquestrador de localização (GPS).
 // Responsabilidades:
 //   • estado (region, error, loading)
 //   • ciclo de vida (permissão, get inicial, watch)
 //   • chamar serviceLocation (NÃO expo-location diretamente)
-// O hook NÃO sabe como o service obtém a localização — igual
-// useCadastroScreen NÃO sabe como serviceUser insere no SQLite.
+// Tipos vêm de `types/location`.
 // ============================================================================
 import { useEffect, useState } from 'react';
+import type { Region } from '../../types';
 import {
   DEFAULT_REGION,
   requestLocationPermission,
@@ -18,19 +18,19 @@ import {
 
 /**
  * @returns {{
- *   region: { latitude:number, longitude:number, latitudeDelta:number, longitudeDelta:number } | null,
- *   error: string | null,
- *   loading: boolean,
+ *   region: Region | null;
+ *   error: string | null;
+ *   loading: boolean;
  * }}
  */
-export function Location() {
-  const [region, setRegion] = useState(null);
-  const [error, setError] = useState(null);
+export function useUserLocation() {
+  const [region, setRegion] = useState<Region | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    let sub = null;
+    let sub: { remove: () => void } | null = null;
 
     (async () => {
       try {
@@ -50,14 +50,19 @@ export function Location() {
         setRegion(current);
         setLoading(false);
 
-        // Acompanha deslocamento
-        sub = await watchRegion((next) => {
+        const newSub = await watchRegion((next) => {
           if (cancelled) return;
           setRegion(next);
         });
-      } catch (err) {
+
+        if (cancelled) {
+          newSub.remove();
+          return;
+        }
+        sub = newSub;
+      } catch (err: unknown) {
         if (cancelled) return;
-        setError(err?.message ?? 'Falha ao obter localização.');
+        setError(err instanceof Error ? err.message : 'Falha ao obter localização.');
         setRegion(DEFAULT_REGION);
         setLoading(false);
       }

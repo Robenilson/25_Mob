@@ -75,6 +75,27 @@ export const styles = StyleSheet.create({
     marginTop: 16,
   },
 
+  // ===== Input de senha (com botão de olho) =====
+  passwordContainer: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    marginTop: 16,
+    paddingRight: 12,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
+    color: '#000',
+  },
+  eyeButton: {
+    padding: 4,
+  },
+
   // ===== Textos de ajuda =====
   helper: {
     fontSize: 15,
@@ -151,7 +172,7 @@ export const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)', // visível no fundo roxo
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
   },
   dividerText: {
     fontSize: 13,

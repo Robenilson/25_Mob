@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
-import TrustedContacts from '../../components/TrustedContacts'; // 👈 ajuste o caminho
+import TrustedContacts from '../../../components/TrustedContacts'; // 👈 ajuste o caminho
 
 export default function PerfilScreen() {
   return (
@@ -62,7 +62,7 @@ export default function PerfilScreen() {
       <View style={styles.bottomNavBar}>
         <TouchableOpacity style={styles.navItem}>
           <Image
-            source={require('../../../assets/images/ir.jpg')}
+            source={require('../../../../assets/images/ir.jpg')}
             style={styles.navIconImage}
             resizeMode="cover"
           />

@@ -1,12 +1,17 @@
-// src/services/serviceLocation.js
+// src/services/maps/serviceLocation.js
 // ============================================================================
 // Camada de acesso à localização do dispositivo.
 // Hoje: expo-location. Amanhã: qualquer outro — só este arquivo muda.
 // Nada de estado React aqui, só funções.
+// Tipos vêm de `types/location`.
 // ============================================================================
 import * as Location from 'expo-location';
+import { EMPTY_ADDRESS } from '../../types'; // (não usado aqui — só registro de import)
 
-/** Região fallback (São Paulo) para quando não há permissão/GPS */
+/** @typedef {import('../../types').Region} Region */
+/** @typedef {import('../../types').Coords} Coords */
+
+/** @type {Region} */
 export const DEFAULT_REGION = {
   latitude: -23.55052,
   longitude: -46.633308,
@@ -14,6 +19,11 @@ export const DEFAULT_REGION = {
   longitudeDelta: 0.05,
 };
 
+/**
+ * @param {Coords} coords
+ * @param {number} [delta]
+ * @returns {Region}
+ */
 const toRegion = (coords, delta = 0.01) => ({
   latitude: coords.latitude,
   longitude: coords.longitude,
@@ -32,7 +42,7 @@ export async function requestLocationPermission() {
 
 /**
  * Obtém a posição atual (uma vez).
- * @returns {Promise<{latitude:number, longitude:number, latitudeDelta:number, longitudeDelta:number}>}
+ * @returns {Promise<Region>}
  */
 export async function getCurrentRegion() {
   const pos = await Location.getCurrentPositionAsync({
@@ -43,8 +53,8 @@ export async function getCurrentRegion() {
 
 /**
  * Acompanha mudanças de posição.
- * @param {(region: {latitude:number, longitude:number, latitudeDelta:number, longitudeDelta:number}) => void} onUpdate
- * @returns {Promise<{ remove: () => void }>} subscription para cleanup
+ * @param {(region: Region) => void} onUpdate
+ * @returns {Promise<{ remove: () => void }>}
  */
 export async function watchRegion(onUpdate) {
   return Location.watchPositionAsync(

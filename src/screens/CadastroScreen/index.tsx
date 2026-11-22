@@ -1,4 +1,5 @@
 // src/screens/CadastroScreen/index.js
+import { useState } from 'react';
 import {
   ScrollView, Text, View, TextInput, TouchableOpacity,
 } from 'react-native';
@@ -6,15 +7,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
-// ✅ Importa os ARRAYS (valores reais em runtime). Não importa tipos.
-import { GENERO_OPTIONS, ROLE_OPTIONS } from '../../types/cadastro';
+import { GENERO_OPTIONS, ROLE_OPTIONS } from '../../types/';
 
-import { useCadastroScreen } from './useCadastroScreen';
+import { useCadastroLogic } from './useCadastroLogic';
 import { styles } from './styles';
 import { DISPLAY_MAP } from './masks';
 
 export default function CadastroScreen({ navigation }) {
-  const { dados, isLoading, setField, goBack, handleSubmit } = useCadastroScreen({ navigation });
+  const {
+    dados,
+    confirmPassword,
+    isLoading,
+    setField,
+    setConfirmPassword,
+    goBack,
+    handleSubmit,
+  } = useCadastroLogic({ navigation });
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
   const display = (key) => {
     const fmt = DISPLAY_MAP[key];
     return fmt ? fmt(dados[key]) : dados[key];
@@ -108,7 +120,63 @@ export default function CadastroScreen({ navigation }) {
           maxLength={15}
         />
 
-        {/* SEXO — usa GENERO_OPTIONS importado */}
+        {/* ================= SENHA ================= */}
+        <Text style={styles.label}>SENHA</Text>
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Mínimo 6 caracteres"
+            placeholderTextColor="#8A8A8A"
+            value={dados.password}
+            onChangeText={(v) => setField('password', v)}
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="password-new"
+            textContentType="newPassword"
+          />
+          <TouchableOpacity
+            style={styles.eyeButton}
+            onPress={() => setShowPassword((p) => !p)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons
+              name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color="#333"
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* ============ CONFIRMAR SENHA ============ */}
+        <Text style={styles.label}>CONFIRMAR SENHA</Text>
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Repita a senha"
+            placeholderTextColor="#8A8A8A"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secureTextEntry={!showConfirm}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="password-new"
+            textContentType="newPassword"
+          />
+          <TouchableOpacity
+            style={styles.eyeButton}
+            onPress={() => setShowConfirm((p) => !p)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons
+              name={showConfirm ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color="#333"
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* SEXO */}
         <Text style={styles.sectionLabel}>SEXO</Text>
         <View style={styles.pillsContainer}>
           {GENERO_OPTIONS.map((option) => (
@@ -125,24 +193,7 @@ export default function CadastroScreen({ navigation }) {
           ))}
         </View>
 
-        {/* VOCÊ É — usa ROLE_OPTIONS importado */}
-        <Text style={styles.sectionLabel}>VOCÊ É</Text>
-        <View style={styles.tipoContainer}>
-          {ROLE_OPTIONS.map(({ value, label, emoji, sub }) => (
-            <TouchableOpacity
-              key={value}
-              style={[
-                styles.tipoCard,
-                dados.role === value && styles.tipoCardSelected,
-              ]}
-              onPress={() => setField('role', value)}
-            >
-              <Text style={styles.tipoEmoji}>{emoji}</Text>
-              <Text style={styles.tipoTitle}>{label}</Text>
-              <Text style={styles.tipoSub}>{sub}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        
 
         <TouchableOpacity
           style={[styles.startButton, isLoading && styles.startButtonDisabled]}
@@ -154,9 +205,7 @@ export default function CadastroScreen({ navigation }) {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.switchProfileButton} onPress={goBack}>
-          <Text style={styles.switchProfileText}>Trocar de perfil</Text>
-        </TouchableOpacity>
+        
       </ScrollView>
     </SafeAreaView>
   );

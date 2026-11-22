@@ -96,4 +96,24 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   switchProfileText: { fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' },
+  // acrescente ao StyleSheet.create({ ... })
+passwordContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: '#E5E5EA',
+  borderWidth: 2,
+  borderColor: '#000000',
+  borderRadius: 16,
+  paddingRight: 12,
+  marginBottom: 20,
+},
+passwordInput: {
+  flex: 1,
+  padding: 16,
+  fontSize: 18,
+  color: '#000000',
+},
+eyeButton: {
+  padding: 4,
+},
 });

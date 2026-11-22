@@ -167,4 +167,29 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     color: '#8A8A8A',
   },
+   container: {
+    flex: 1,
+    backgroundColor: '#FFF',
+  },
+
+  // ✅ NOVO — área do mapa (empurrada pelo menu abaixo)
+  mapArea: {
+    flex: 1,               // ocupa todo o espaço restante
+  },
+
+  // ✅ Cabeçalho continua flutuando sobre o mapa
+  topSafeArea: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
+
+  // ✅ SUBSTITUI o antigo `bottomContainer` (que era absolute)
+  bottomSafeArea: {
+    backgroundColor: '#FFF',   // fundo branco no card + navbar
+    // ⚠️ NÃO usar position: 'absolute', NÃO usar bottom: 0
+    // O SafeAreaView respeita o inset inferior (home indicator do iPhone)
+  },
 });

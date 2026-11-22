@@ -1,4 +1,5 @@
 // src/screens/LoginScreen/index.js
+import { useState } from 'react';
 import {
   ScrollView,
   Text,
@@ -11,21 +12,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useLoginScreen } from './useLoginScreen';
+import { useLoginLogic } from './useLoginLogic';
 import { styles } from './styles';
 
 export default function LoginScreen({ navigation }) {
   const {
-    phone,
     email,
+    password,
     accepted,
     isLoading,
-    setPhone,
     setEmail,
+    setPassword,
     toggleAccepted,
     goToRegister,
     handleContinue,
-  } = useLoginScreen({ navigation });
+  } = useLoginLogic({ navigation });
+
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -56,20 +59,7 @@ export default function LoginScreen({ navigation }) {
 
           <Text style={styles.title}>Entrar na sua conta</Text>
           <Text style={styles.subtitle}>
-            Enviamos um código de acesso para o seu e-mail
-          </Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="(00) 00000-0000"
-            placeholderTextColor="#999"
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-          />
-
-          <Text style={styles.helper}>
-            Use o telefone com DDD. É por ele que passageiro e suporte falam com você.
+            Informe seu e-mail e senha para acessar
           </Text>
 
           <TextInput
@@ -81,10 +71,39 @@ export default function LoginScreen({ navigation }) {
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
           />
 
+          <View style={styles.passwordContainer}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Sua senha"
+              placeholderTextColor="#999"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="password"
+              textContentType="password"
+            />
+            <TouchableOpacity
+              style={styles.eyeButton}
+              onPress={() => setShowPassword((prev) => !prev)}
+              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons
+                name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                size={22}
+                color="#666"
+              />
+            </TouchableOpacity>
+          </View>
+
           <Text style={styles.helperSmall}>
-            O código de acesso chega nesse e-mail.
+            Sua senha é pessoal e intransferível.
           </Text>
 
           <TouchableOpacity
@@ -101,13 +120,16 @@ export default function LoginScreen({ navigation }) {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.button, (!accepted || isLoading) && styles.buttonDisabled]}
-            disabled={!accepted || isLoading}
+            style={[
+              styles.button,
+              (!accepted || isLoading || !email || !password) && styles.buttonDisabled,
+            ]}
+            disabled={!accepted || isLoading || !email || !password}
             onPress={handleContinue}
             activeOpacity={0.8}
           >
             <Text style={styles.buttonText}>
-              {isLoading ? 'Entrando...' : 'Continuar'}
+              {isLoading ? 'Entrando...' : 'Entrar'}
             </Text>
           </TouchableOpacity>
 
