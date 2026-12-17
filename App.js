@@ -1,16 +1,12 @@
 // App.js
-// ============================================================================
-// App.js — navegação condicional por estado de autenticação.
-// - Sem user  → AuthStack (Login, Cadastro)
-// - Com user  → AppStack  (HomeMap, Profile, Rota, etc.)
-// Ao chamar signOut(), `user` vira null e o AuthStack assume automaticamente.
-// ============================================================================
+import { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
 import { AuthProvider } from './src/context';
-import { useAuth } from './src/context/AuthContext'; // ajuste o caminho se necessário
+import { useAuth } from './src/context/AuthContext';
+import { initializeDatabase } from './src/database/migrations'; // 👈 IMPORTANTE
 
 import { ROUTES } from './src/navigation/routes';
 
@@ -62,7 +58,6 @@ function AppStack() {
 }
 
 // ----- Componente interno que consome o contexto -----
-// Precisa ficar DENTRO do <AuthProvider>, por isso está separado.
 function RootNavigator() {
   const { user, isLoading } = useAuth();
 
@@ -83,6 +78,33 @@ function RootNavigator() {
 
 // ----- App raiz -----
 export default function App() {
+  const [isDbReady, setIsDbReady] = useState(false);
+
+  useEffect(() => {
+    const setupDatabase = async () => {
+      try {
+        await initializeDatabase();
+        setIsDbReady(true);
+      } catch (error) {
+        console.error('Erro ao inicializar o banco de dados:', error);
+        // Aqui você pode querer mostrar uma tela de erro para o usuário
+        // ou tentar novamente. Por enquanto, apenas logamos.
+      }
+    };
+
+    setupDatabase();
+  }, []);
+
+  // Enquanto o banco não estiver pronto, mostra um splash/loading
+  if (!isDbReady) {
+    return (
+      <View style={styles.splash}>
+        <ActivityIndicator size="large" color="#8155D6" />
+      </View>
+    );
+  }
+
+  // Banco pronto: renderiza o AuthProvider e a navegação
   return (
     <AuthProvider>
       <RootNavigator />
